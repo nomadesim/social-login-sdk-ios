@@ -21,6 +21,10 @@ enum BackendRequestBuilder {
             request.setValue(value, forHTTPHeaderField: key)
         }
 
+        // Fixed for this iOS SDK. Applied after additionalHeaders so hosts cannot override them.
+        request.setValue("ios", forHTTPHeaderField: "X-Request-Source")
+        request.setValue("sdk-ios", forHTTPHeaderField: "X-Channel-Id")
+
         // Always last: one fresh UUID per HTTP attempt (including retries).
         request.setValue(UUID().uuidString.lowercased(), forHTTPHeaderField: "X-Request-Id")
 

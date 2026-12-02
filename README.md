@@ -242,7 +242,7 @@ Use `isProviderConfigured(_:)` to hide unavailable provider buttons.
 
 Sign-in always follows (paths are built into the SDK; hosts do not configure them):
 
-1. `GET /auth/social/nonce` with `X-Client-Id`, `X-Device-Id`, and a per-request `X-Request-Id`
+1. `GET /auth/social/nonce` with `X-Client-Id`, `X-Device-Id`, `X-Request-Source: ios`, `X-Channel-Id: sdk-ios`, and a per-request `X-Request-Id`
 2. Provider sign-in (Google: raw nonce; Apple: SHA256(raw); Facebook Limited Login: raw nonce into FB SDK)
 3. `POST /auth/social/sign_in` with `{ login_type, id_token, nonce, user_name? }`
 4. Host persists the returned `SocialLoginSession` (`access_token` / `refresh_token` / `user_profile`, environment, expiry)
@@ -370,7 +370,7 @@ The SDK delegates authorization to **Google Sign-In iOS SDK**. It automatically 
 
 ### Flow
 
-1. `GET /auth/social/nonce` with headers `X-Client-Id`, `X-Device-Id`, `X-Request-Id` → `raw_nonce`
+1. `GET /auth/social/nonce` with headers `X-Client-Id`, `X-Device-Id`, `X-Request-Source`, `X-Channel-Id`, `X-Request-Id` → `raw_nonce`
 2. Provider sign-in:
    - **Google**: inject `raw_nonce` into Google Sign-In; use `googleServerClientID` as `serverClientID`
    - **Apple**: pass `SHA256(raw_nonce)` hex to `ASAuthorizationAppleIDRequest.nonce`; POST body still uses plaintext `nonce`
@@ -394,6 +394,8 @@ Backend (Info.plist, selected by `environment`):
 - `SocialLoginClientID`: value for the `X-Client-Id` header (optional per-env: `SocialLoginStagingClientID` / `SocialLoginProductionClientID`)
 - Or pass explicit `BackendConfiguration` to override plist
 - `X-Device-Id`: generated automatically and persisted in Keychain
+- `X-Request-Source`: fixed `ios` on every appauth request
+- `X-Channel-Id`: fixed `sdk-ios` on every appauth request
 - `X-Request-Id`: UUID v4, generated fresh for every HTTP request (including retries)
 
 API paths (`/auth/social/nonce`, `/auth/social/sign_in`, `/auth/sign_out`, `/auth/refresh_token`, email/password routes) are fixed inside the SDK. Hosts only configure gateway `baseURL` and `clientID`.
