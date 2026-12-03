@@ -15,21 +15,34 @@ public struct BackendConfiguration: Sendable {
     /// When `nil`, the URLSession / system default timeout is used (typically 60s for
     /// `URLSession.shared`). Values below 1 are clamped to 1 when applied.
     public let requestTimeoutSeconds: Int?
+    /// Optional project channel sent as `X-Channel-Id`, for example `lla-ios`, `a1-ios`, or `nomadwise-ios`.
+    /// Empty values are omitted. When this `BackendConfiguration` is built from Info.plist, the SDK reads `SocialLoginChannelID`.
+    public let channelID: String?
 
     /// Creates a backend configuration for the official appauth gateway.
     /// Host apps typically only need `baseURL` and `clientID`. API paths are fixed in the SDK.
+    /// `channelID` is sent only when non-empty. `X-Request-Source` is always `ios`.
     public init(
         baseURL: URL,
         clientID: String,
         deviceID: String? = nil,
         additionalHeaders: [String: String] = [:],
-        requestTimeoutSeconds: Int? = nil
+        requestTimeoutSeconds: Int? = nil,
+        channelID: String? = nil
     ) {
         self.baseURL = baseURL
         self.clientID = clientID
         self.deviceID = deviceID
         self.additionalHeaders = additionalHeaders
         self.requestTimeoutSeconds = requestTimeoutSeconds
+        self.channelID = Self.normalizedOptionalHeader(channelID)
+    }
+
+    private static func normalizedOptionalHeader(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
     }
 
     func resolvedDeviceID() -> String {

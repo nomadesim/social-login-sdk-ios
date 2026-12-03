@@ -21,6 +21,12 @@ enum BackendRequestBuilder {
             request.setValue(value, forHTTPHeaderField: key)
         }
 
+        // Fixed for this iOS SDK. Applied after additionalHeaders so the host cannot replace it.
+        request.setValue("ios", forHTTPHeaderField: "X-Request-Source")
+        if let channelID = backend.channelID {
+            request.setValue(channelID, forHTTPHeaderField: "X-Channel-Id")
+        }
+
         // Always last: one fresh UUID per HTTP attempt (including retries).
         request.setValue(UUID().uuidString.lowercased(), forHTTPHeaderField: "X-Request-Id")
 

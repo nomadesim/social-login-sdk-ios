@@ -207,6 +207,9 @@ Add environment-specific gateway URLs and client ID:
 <key>SocialLoginClientID</key>
 <string>YOUR_CLIENT_ID</string>
 <!-- Optional per-environment overrides: SocialLoginStagingClientID / SocialLoginProductionClientID -->
+<!-- Optional project channel. Sent as X-Channel-Id when non-empty. Examples: lla-ios, a1-ios, nomadwise-ios. -->
+<key>SocialLoginChannelID</key>
+<string>nomadwise-ios</string>
 ```
 
 Google / Facebook client credentials are read **only** from Info.plist (`GIDClientID`, `GIDServerClientID`, `FacebookAppID`, `FacebookClientToken`). They cannot be passed via `SocialLoginConfiguration`.
@@ -242,7 +245,7 @@ Use `isProviderConfigured(_:)` to hide unavailable provider buttons.
 
 Sign-in always follows (paths are built into the SDK; hosts do not configure them):
 
-1. `GET /auth/social/nonce` with `X-Client-Id`, `X-Device-Id`, and a per-request `X-Request-Id`
+1. `GET /auth/social/nonce` with `X-Client-Id`, `X-Device-Id`, `X-Request-Source: ios`, a per-request `X-Request-Id`, and `X-Channel-Id` when the host configured a channel ID
 2. Provider sign-in (Google: raw nonce; Apple: SHA256(raw); Facebook Limited Login: raw nonce into FB SDK)
 3. `POST /auth/social/sign_in` with `{ login_type, id_token, nonce, user_name? }`
 4. Host persists the returned `SocialLoginSession` (`access_token` / `refresh_token` / `user_profile`, environment, expiry)
@@ -331,7 +334,7 @@ MySessionStore.clear()
 
 ## Environments
 
-Prefer Info.plist for gateway **Base URL** and **`X-Client-Id`**. Pass only `environment` at `setup` time. The SDK does not hardcode Dev/Prod endpoints or client IDs.
+Prefer Info.plist for gateway **Base URL** and **`X-Client-Id`**. Pass only `environment` at `setup` time. The SDK does not hardcode Dev/Prod endpoints or client IDs. Every appauth request sends `X-Request-Source: ios`. Optional `SocialLoginChannelID` in that same plist is sent as `X-Channel-Id` (for example `lla-ios`, `a1-ios`, `nomadwise-ios`). When `setup` receives an explicit `BackendConfiguration`, set `channelID` on that object instead; the plist key is not read.
 
 Optional `requestTimeoutSeconds` on `BackendConfiguration` overrides each appauth HTTP request timeout (seconds). When omitted (including Info.plist-only backend setup), the system / `URLSession` default applies (typically 60s for `URLSession.shared`).
 
@@ -370,7 +373,7 @@ The SDK delegates authorization to **Google Sign-In iOS SDK**. It automatically 
 
 ### Flow
 
-1. `GET /auth/social/nonce` with headers `X-Client-Id`, `X-Device-Id`, `X-Request-Id` → `raw_nonce`
+1. `GET /auth/social/nonce` with headers `X-Client-Id`, `X-Device-Id`, `X-Request-Source: ios`, `X-Request-Id`, plus `X-Channel-Id` when the host configured a channel ID → `raw_nonce`
 2. Provider sign-in:
    - **Google**: inject `raw_nonce` into Google Sign-In; use `googleServerClientID` as `serverClientID`
    - **Apple**: pass `SHA256(raw_nonce)` hex to `ASAuthorizationAppleIDRequest.nonce`; POST body still uses plaintext `nonce`
@@ -395,8 +398,10 @@ Backend (Info.plist, selected by `environment`):
 - Or pass explicit `BackendConfiguration` to override plist
 - `X-Device-Id`: generated automatically and persisted in Keychain
 - `X-Request-Id`: UUID v4, generated fresh for every HTTP request (including retries)
+- `X-Request-Source`: always `ios`
+- `X-Channel-Id`: optional project channel. From Info.plist `SocialLoginChannelID`, or from `BackendConfiguration.channelID` when that object is passed to `setup`. Examples: `lla-ios`, `a1-ios`, `nomadwise-ios`. Omitted when the value is missing or blank.
 
-API paths (`/auth/social/nonce`, `/auth/social/sign_in`, `/auth/sign_out`, `/auth/refresh_token`, email/password routes) are fixed inside the SDK. Hosts only configure gateway `baseURL` and `clientID`.
+API paths (`/auth/social/nonce`, `/auth/social/sign_in`, `/auth/sign_out`, `/auth/refresh_token`, email/password routes) are fixed inside the SDK. Hosts configure gateway `baseURL` and `clientID`, and may set a project channel ID.
 
 Provider credentials are read **only** from the host Info.plist:
 
