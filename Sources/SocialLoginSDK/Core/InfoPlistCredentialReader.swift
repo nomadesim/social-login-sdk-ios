@@ -11,6 +11,7 @@ enum InfoPlistCredentialKeys {
     static let clientID = "SocialLoginClientID"
     static let stagingClientID = "SocialLoginStagingClientID"
     static let productionClientID = "SocialLoginProductionClientID"
+    static let channelID = "SocialLoginChannelID"
 }
 
 enum InfoPlistCredentialReader {
@@ -64,7 +65,13 @@ enum InfoPlistCredentialReader {
             )
         }
 
-        return .success(BackendConfiguration(baseURL: baseURL, clientID: clientID))
+        return .success(
+            BackendConfiguration(
+                baseURL: baseURL,
+                clientID: clientID,
+                channelID: string(forKey: InfoPlistCredentialKeys.channelID, bundle: bundle)
+            )
+        )
     }
 
     private static func coalesce(_ preferred: String?, _ fallback: String?) -> String? {

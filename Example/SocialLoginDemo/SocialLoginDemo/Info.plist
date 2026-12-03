@@ -16,6 +16,8 @@
 	<string>https://rmax.nomadsplits.com/appauth/</string>
 	<key>SocialLoginClientID</key>
 	<string>nomad_wise_client</string>
+	<key>SocialLoginChannelID</key>
+	<string>nomadwise-ios</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>fbapi</string>
