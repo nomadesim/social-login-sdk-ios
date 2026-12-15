@@ -126,7 +126,6 @@ final class SocialLoginManager {
 
     func requestEmailSignUpCode(
         email: String,
-        language: String?,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         guard let configuration else {
@@ -135,7 +134,6 @@ final class SocialLoginManager {
         }
         backendClient.requestEmailSignUpCode(
             email: email,
-            language: language,
             configuration: configuration,
             completion: completion
         )
@@ -215,7 +213,6 @@ final class SocialLoginManager {
 
     func requestPasswordResetCode(
         email: String,
-        language: String?,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         guard let configuration else {
@@ -224,7 +221,6 @@ final class SocialLoginManager {
         }
         backendClient.requestPasswordResetCode(
             email: email,
-            language: language,
             configuration: configuration,
             completion: completion
         )
@@ -251,7 +247,6 @@ final class SocialLoginManager {
 
     func requestPasswordChangeCode(
         accessToken: String,
-        language: String?,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         guard let configuration else {
@@ -263,7 +258,6 @@ final class SocialLoginManager {
             return
         }
         backendClient.requestPasswordChangeCode(
-            language: language,
             accessToken: accessToken,
             configuration: configuration,
             completion: completion

@@ -48,7 +48,7 @@ final class DemoEmailAuthViewModel: ObservableObject {
 
     func requestSignUpCode() {
         run {
-            SocialLoginSDK.requestEmailSignUpCode(email: email, language: "en-US") { [weak self] result in
+            SocialLoginSDK.requestEmailSignUpCode(email: email) { [weak self] result in
                 Task { @MainActor in
                     self?.finish(result) { send in
                         self?.statusMessage = Self.codeSendStatus("Sign-up code sent", send)
@@ -178,7 +178,7 @@ final class DemoEmailAuthViewModel: ObservableObject {
 
     func requestResetCode() {
         run {
-            SocialLoginSDK.requestPasswordResetCode(email: email, language: "en-US") { [weak self] result in
+            SocialLoginSDK.requestPasswordResetCode(email: email) { [weak self] result in
                 Task { @MainActor in
                     self?.finish(result) { send in
                         self?.statusMessage = Self.codeSendStatus("Reset code sent", send)
@@ -210,10 +210,7 @@ final class DemoEmailAuthViewModel: ObservableObject {
         }
 
         run {
-            SocialLoginSDK.requestPasswordChangeCode(
-                accessToken: accessToken,
-                language: "en-US"
-            ) { [weak self] result in
+            SocialLoginSDK.requestPasswordChangeCode(accessToken: accessToken) { [weak self] result in
                 Task { @MainActor in
                     self?.finish(result) { send in
                         self?.statusMessage = Self.codeSendStatus("Change-password code sent", send)

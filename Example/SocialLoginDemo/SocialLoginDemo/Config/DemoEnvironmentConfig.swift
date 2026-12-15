@@ -6,6 +6,9 @@ enum DemoEnvironmentConfig {
     /// (`SocialLoginStagingBaseURL`, `SocialLoginProductionBaseURL`, `SocialLoginClientID`).
     /// Google / Facebook credentials also come from Info.plist.
     static func configuration(for environment: SocialLoginEnvironment) -> SocialLoginConfiguration {
-        SocialLoginConfiguration(environment: environment)
+        SocialLoginConfiguration(
+            environment: environment,
+            acceptLanguageProvider: { "es" }
+        )
     }
 }

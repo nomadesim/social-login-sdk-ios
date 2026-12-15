@@ -241,6 +241,19 @@ func application(
 
 `setup(configuration:)` is the single entry point for the main app and extensions (e.g. Widget). It does not take `UIApplication`. When Facebook is enabled, the **host** must call `ApplicationDelegate.shared.application(_:didFinishLaunchingWithOptions:)` in the main app **before** `setup` (`ApplicationDelegate` is available through `import SocialLoginSDK`). Extensions should not call that Facebook hook.
 
+To send the host app's current language on every appauth request, pass an optional `acceptLanguageProvider` to `SocialLoginConfiguration`. For example, if the host stores its language in `UserDefaults`:
+
+```swift
+let configuration = SocialLoginConfiguration(
+    environment: .production,
+    acceptLanguageProvider: { UserDefaults.standard.string(forKey: "AppLanguage") }
+)
+```
+
+Pass this configuration to `setup`. The SDK calls the provider for each request, so language changes take effect without calling `setup` again. The provider may be called off the main thread; read from a thread-safe source. If the provider is absent or returns a blank value, the SDK uses any non-blank `Accept-Language` in `BackendConfiguration.additionalHeaders`, or defaults to `en`.
+
+The Demo uses `Locale.preferredLanguages.first` as its provider in `DemoEnvironmentConfig.swift`. Apps with an in-app language preference can return that preference instead.
+
 Use `isProviderConfigured(_:)` to hide unavailable provider buttons.
 
 Sign-in always follows (paths are built into the SDK; hosts do not configure them):
@@ -265,6 +278,8 @@ The SDK exposes email register / sign-in / password APIs **without UI**. Host ap
 | `isEmailRegistered` | `POST /auth/email/is_registered` → `EmailRegistrationStatus` (`registered`, `existsLoginTypes`) |
 | `requestPasswordResetCode` / `resetPassword` | forgot-password (`get_code` → `EmailCodeSendResult`) |
 | `requestPasswordChangeCode(accessToken:)` / `changePassword(accessToken:…)` | logged-in change (`get_code` → `EmailCodeSendResult`) |
+
+Code-send requests use the `Accept-Language` header and no longer send a `language` field in the JSON body. Existing `language:` arguments are accepted for source compatibility but ignored; use `acceptLanguageProvider` at setup to choose the language.
 
 Optional UI flow: call `checkEmailCode` after the user enters the OTP, then call the consuming API (`completeEmailSignUp` / `resetPassword` / `changePassword`) with the **same** code. Password reset/change success invalidates tokens server-side; the host should clear its local session. The Demo **Email** tab is for smoke-testing these APIs only.
 
@@ -399,6 +414,7 @@ Backend (Info.plist, selected by `environment`):
 - `X-Device-Id`: generated automatically and persisted in Keychain
 - `X-Request-Id`: UUID v4, generated fresh for every HTTP request (including retries)
 - `X-Request-Source`: always `ios`
+- `Accept-Language`: resolved for every request from the host's language provider, an existing custom header, or the default `en`.
 - `X-Channel-Id`: optional project channel. From Info.plist `SocialLoginChannelID`, or from `BackendConfiguration.channelID` when that object is passed to `setup`. Examples: `lla-ios`, `a1-ios`, `nomadwise-ios`. Omitted when the value is missing or blank.
 
 API paths (`/auth/social/nonce`, `/auth/social/sign_in`, `/auth/sign_out`, `/auth/refresh_token`, email/password routes) are fixed inside the SDK. Hosts configure gateway `baseURL` and `clientID`, and may set a project channel ID.

@@ -151,13 +151,12 @@ final class SocialLoginBackendClient: SocialLoginBackendServicing {
 
     func requestEmailSignUpCode(
         email: String,
-        language: String?,
         configuration: SocialLoginConfiguration,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         postJSON(
             path: BackendAPIPath.emailSignUpGetCode,
-            body: EmailGetCodeRequest(email: email, language: language),
+            body: EmailGetCodeRequest(email: email),
             configuration: configuration,
             accessToken: nil,
             decode: EmailSignUpGetCodeResponse.self
@@ -355,13 +354,12 @@ final class SocialLoginBackendClient: SocialLoginBackendServicing {
 
     func requestPasswordResetCode(
         email: String,
-        language: String?,
         configuration: SocialLoginConfiguration,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         postJSON(
             path: BackendAPIPath.passwordResetGetCode,
-            body: EmailGetCodeRequest(email: email, language: language),
+            body: EmailGetCodeRequest(email: email),
             configuration: configuration,
             accessToken: nil,
             decode: PasswordOperationResponse.self
@@ -419,7 +417,6 @@ final class SocialLoginBackendClient: SocialLoginBackendServicing {
     }
 
     func requestPasswordChangeCode(
-        language: String?,
         accessToken: String,
         configuration: SocialLoginConfiguration,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
@@ -431,7 +428,7 @@ final class SocialLoginBackendClient: SocialLoginBackendServicing {
 
         postJSON(
             path: BackendAPIPath.passwordChangeGetCode,
-            body: PasswordChangeGetCodeRequest(language: language),
+            body: EmptyJSONObject(),
             configuration: configuration,
             accessToken: accessToken,
             decode: PasswordOperationResponse.self
@@ -567,7 +564,12 @@ final class SocialLoginBackendClient: SocialLoginBackendServicing {
             return
         }
 
-        var request = BackendRequestBuilder.makeRequest(url: url, method: "GET", backend: backend)
+        var request = BackendRequestBuilder.makeRequest(
+            url: url,
+            method: "GET",
+            backend: backend,
+            acceptLanguage: configuration.acceptLanguageProvider?()
+        )
         applyTimeoutIfNeeded(to: &request, configuration: configuration)
         send(request: request, decode: decode, completion: completion)
     }
@@ -593,7 +595,8 @@ final class SocialLoginBackendClient: SocialLoginBackendServicing {
             url: url,
             method: "POST",
             backend: backend,
-            accessToken: accessToken
+            accessToken: accessToken,
+            acceptLanguage: configuration.acceptLanguageProvider?()
         )
         applyTimeoutIfNeeded(to: &request, configuration: configuration)
         do {
