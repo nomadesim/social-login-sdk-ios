@@ -54,14 +54,14 @@ public enum SocialLoginSDK {
 
     // MARK: - Email auth (networking only; host builds UI)
 
+    /// The legacy `language` argument is ignored. Configure the `Accept-Language` header at setup.
     public static func requestEmailSignUpCode(
         email: String,
-        language: String? = nil,
+        language _: String? = nil,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         manager.requestEmailSignUpCode(
             email: email,
-            language: language,
             completion: completion
         )
     }
@@ -113,14 +113,14 @@ public enum SocialLoginSDK {
         manager.isEmailRegistered(email: email, completion: completion)
     }
 
+    /// The legacy `language` argument is ignored. Configure the `Accept-Language` header at setup.
     public static func requestPasswordResetCode(
         email: String,
-        language: String? = nil,
+        language _: String? = nil,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         manager.requestPasswordResetCode(
             email: email,
-            language: language,
             completion: completion
         )
     }
@@ -139,14 +139,14 @@ public enum SocialLoginSDK {
         )
     }
 
+    /// The legacy `language` argument is ignored. Configure the `Accept-Language` header at setup.
     public static func requestPasswordChangeCode(
         accessToken: String,
-        language: String? = nil,
+        language _: String? = nil,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     ) {
         manager.requestPasswordChangeCode(
             accessToken: accessToken,
-            language: language,
             completion: completion
         )
     }

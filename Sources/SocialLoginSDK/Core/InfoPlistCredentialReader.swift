@@ -105,7 +105,8 @@ extension SocialLoginConfiguration {
             ),
             facebook: facebook,
             apple: apple,
-            backend: backend
+            backend: backend,
+            acceptLanguageProvider: acceptLanguageProvider
         )
     }
 
@@ -122,7 +123,8 @@ extension SocialLoginConfiguration {
                     facebookClientToken: facebookClientToken,
                     facebook: facebook,
                     apple: apple,
-                    backend: backend
+                    backend: backend,
+                    acceptLanguageProvider: acceptLanguageProvider
                 )
             )
         }
@@ -140,7 +142,8 @@ extension SocialLoginConfiguration {
                     facebookClientToken: facebookClientToken,
                     facebook: facebook,
                     apple: apple,
-                    backend: resolvedBackend
+                    backend: resolvedBackend,
+                    acceptLanguageProvider: acceptLanguageProvider
                 )
             )
         }

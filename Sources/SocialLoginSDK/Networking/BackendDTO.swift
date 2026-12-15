@@ -109,7 +109,6 @@ struct BackendErrorResponse: Decodable, Sendable {
 
 struct EmailGetCodeRequest: Encodable, Sendable {
     let email: String
-    let language: String?
 }
 
 struct EmailSignUpGetCodeResponse: Decodable, Sendable, BackendCodedResponse {
@@ -180,10 +179,6 @@ struct PasswordChangeWithCurrentRequest: Encodable, Sendable {
 struct PasswordChangeWithCodeRequest: Encodable, Sendable {
     let code: String
     let newPassword: String
-}
-
-struct PasswordChangeGetCodeRequest: Encodable, Sendable {
-    let language: String?
 }
 
 struct PasswordOperationResponse: Decodable, Sendable, BackendCodedResponse {

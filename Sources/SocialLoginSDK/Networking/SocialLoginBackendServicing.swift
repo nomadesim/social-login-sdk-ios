@@ -26,7 +26,6 @@ protocol SocialLoginBackendServicing: Sendable {
 
     func requestEmailSignUpCode(
         email: String,
-        language: String?,
         configuration: SocialLoginConfiguration,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     )
@@ -63,7 +62,6 @@ protocol SocialLoginBackendServicing: Sendable {
 
     func requestPasswordResetCode(
         email: String,
-        language: String?,
         configuration: SocialLoginConfiguration,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void
     )
@@ -77,7 +75,6 @@ protocol SocialLoginBackendServicing: Sendable {
     )
 
     func requestPasswordChangeCode(
-        language: String?,
         accessToken: String,
         configuration: SocialLoginConfiguration,
         completion: @escaping (Result<EmailCodeSendResult, SocialLoginError>) -> Void

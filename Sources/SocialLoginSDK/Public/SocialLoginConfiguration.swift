@@ -73,6 +73,10 @@ public struct SocialLoginConfiguration: Sendable {
     /// Optional. When omitted, the SDK reads environment-specific Base URL / Client ID from Info.plist.
     /// Every successful sign-in exchanges provider credentials for backend tokens.
     public let backend: BackendConfiguration?
+    /// Returns the current `Accept-Language` value for appauth requests.
+    /// Called synchronously for each request and may run off the main thread.
+    /// A missing or blank value falls back to `backend.additionalHeaders`, then `en`.
+    public let acceptLanguageProvider: (@Sendable () -> String?)?
 
     /// Google / Facebook client credentials are read only from Info.plist
     /// (`GIDClientID`, `GIDServerClientID`, `FacebookAppID`, `FacebookClientToken`).
@@ -81,7 +85,8 @@ public struct SocialLoginConfiguration: Sendable {
         environment: SocialLoginEnvironment,
         facebook: FacebookSignInConfiguration = FacebookSignInConfiguration(),
         apple: AppleSignInConfiguration = AppleSignInConfiguration(),
-        backend: BackendConfiguration? = nil
+        backend: BackendConfiguration? = nil,
+        acceptLanguageProvider: (@Sendable () -> String?)? = nil
     ) {
         self.environment = environment
         self.googleClientID = nil
@@ -91,6 +96,7 @@ public struct SocialLoginConfiguration: Sendable {
         self.facebook = facebook
         self.apple = apple
         self.backend = backend
+        self.acceptLanguageProvider = acceptLanguageProvider
     }
 
     init(
@@ -101,7 +107,8 @@ public struct SocialLoginConfiguration: Sendable {
         facebookClientToken: String?,
         facebook: FacebookSignInConfiguration,
         apple: AppleSignInConfiguration,
-        backend: BackendConfiguration?
+        backend: BackendConfiguration?,
+        acceptLanguageProvider: (@Sendable () -> String?)?
     ) {
         self.environment = environment
         self.googleClientID = googleClientID
@@ -111,5 +118,6 @@ public struct SocialLoginConfiguration: Sendable {
         self.facebook = facebook
         self.apple = apple
         self.backend = backend
+        self.acceptLanguageProvider = acceptLanguageProvider
     }
 }
